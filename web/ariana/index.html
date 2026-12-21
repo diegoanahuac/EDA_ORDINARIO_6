@@ -1009,18 +1009,19 @@ function prepararFinal() {
   const L = CONFIG.lineasFinales;
   const e0 = anchoTexto(L[0], 3) <= VW - 8 ? 3 : 2;
   const e1 = anchoTexto(L[1], 2) <= VW - 8 ? 2 : 1;
-  let e2 = clamp(Math.floor((VH - 250) / 22), 3, 7);
-  while (e2 > 3 && anchoTexto(L[2], e2) > VW - 16) e2--;
   const y0 = 22, y1 = y0 + 7 * e0 + 7, y2 = y1 + 7 * e1 + 9;
+  fin.msg = envolver(CONFIG.mensajeFinal, Math.floor((VW - 20) / 6));
+  fin.cartaH = 10 + 14 + fin.msg.length * 10 + 4 + 10 + 4 + 22 + 8;
+  fin.cartaY = VH - fin.cartaH - 6;
+  // «ARI» tan grande como quepa, dejando espacio para los regalos que orbitan
+  let e2 = 7;
+  while (e2 > 3 && (anchoTexto(L[2], e2) > VW - 16 || fin.cartaY - (y2 + 7 * e2) < 110)) e2--;
   fin.lineas = [
     { t: L[0], esc: e0, y: y0, colores: ['#fff6b0', '#fff27a', '#ffe14d', '#ffd23f', '#ffc23a', '#ffa82b', '#ff8c1a'] },
     { t: L[1], esc: e1, y: y1, colores: ['#ffd6ea', '#ffb3d1', '#ff9ac3', '#ff6fae', '#ff4d9a', '#ff2bd6', '#e01ac0'] },
     { t: L[2], esc: e2, y: y2, colores: ['#fff27a', '#ffd23f', '#ff9a1f', '#ff6fae', '#ff2bd6', '#b44bff', '#6f6bff'] }
   ];
   fin.textoAbajo = y2 + 7 * e2;
-  fin.msg = envolver(CONFIG.mensajeFinal, Math.floor((VW - 20) / 6));
-  fin.cartaH = 10 + fin.msg.length * 10 + 4 + 10 + 12 + 24 + 14 + 4;
-  fin.cartaY = VH - fin.cartaH - 6;
   fin.cy = Math.round((fin.textoAbajo + fin.cartaY) / 2);
   fin.rOrb = Math.max(24, Math.min(62, (fin.cartaY - fin.textoAbajo) / 2 - 18));
   fin.esc = OBJETOS.map(o => clamp(Math.floor(Math.min((VW * 0.84) / o.spr.w, (Math.min(fin.cy - 10, VH - 10 - fin.cy) * 2) / o.spr.h)), 2, 6));
@@ -1521,18 +1522,29 @@ function dibujarCarta() {
   const e = suave((f.t - f.tCarta) / 0.8), y0 = Math.round(f.cartaY + (1 - e) * 24);
   if (e <= 0) return;
   g.globalAlpha = e;
-  panel(6, y0, VW - 12, f.cartaH, ROSA, 0.9);
+  panel(2, y0, VW - 4, f.cartaH, ROSA, 0.9);
   let y = y0 + 8;
+  // Al principio era una misión «espacial»; al final la A cambia a E: «especial».
+  const tc = f.t - f.tCarta, especial = tc > 2.4;
+  const frase = `Una misión ${especial ? 'especial' : 'espacial'} para Ari 🚀`;
+  const x0 = Math.round(CX - anchoTexto(frase, 1) / 2), xLetra = x0 + 14 * 6;
+  if (especial && !f.especial) {
+    f.especial = true;
+    rafaga(xLetra + 2, y + 3, 26, { col: C_ORO, vel: [15, 55], vida: [0.5, 1.1], v: true, cruz: true });
+    SFX.objeto(4);
+  }
+  const brillo = especial && tc < 4 && Math.floor(tc * 8) % 2;
+  texto(frase, CX, y, brillo ? '#ffffff' : '#ff9ac3', 1, 1, null);
+  if (especial && tc < 4) texto('E', xLetra, y, brillo ? '#ffe14d' : '#ffffff', 1, 0, null);
+  y += 14;
   f.msg.forEach(l => { texto(l, CX, y, '#ffffff', 1, 1, null); y += 10; });
   y += 4; texto(CONFIG.firma, CX, y, '#ff6fae', 1, 1, null);
-  y += 12; texto(`⭐ ${estrellasJ} · ${explosiones} ${explosiones === 1 ? 'EXPLOSIÓN' : 'EXPLOSIONES'}`, CX, y, '#9b8cff', 1, 1, null);
-  y += 12;
+  y += 14;
   const w = Math.floor((VW - 30) / 2);
   g.globalAlpha = 1;
   if (e > 0.9) {
     boton(12, y, w, 22, 'MÁS FUEGOS', AMARILLO, () => { for (let i = 0; i < 6; i++) setTimeout(() => lanzarFuego(), i * 160); });
     boton(VW - 12 - w, y, w, 22, 'OTRA VEZ', CIAN, () => { reiniciarTodo(); estado = 'inicio'; empezar(); });
-    texto('TOCA EL CIELO: MÁS FUEGOS', CX, y + 27, '#5b4bc4', 1, 1, null);
   }
 }
 function dibujar(dt) {
