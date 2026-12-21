@@ -27,9 +27,13 @@
 const CONFIG = {
   vueltas: 19,
   lineasFinales: ['Felices 19', 'Vueltas al Sol', 'Ari'],
-  mensajeFinal: 'Gracias por iluminar mis días como el Sol ilumina este sistema. ' +
-    'Que esta nueva vuelta venga llena de estrellas, risas y aventuras.',
-  firma: '— Diego',
+  // La «fórmula secreta»: última página del manual, se revela al terminar el juego.
+  mensajeFinal: 'Puede parecer confuso al inicio, y complicarse a media vía, pero, pasado el caos existe una recompensa, al final del día. ' +
+    'Una vez finalizado todo solo te llevas las cosas que adquiriste con valentía. ' +
+    'Así que solo queda esperar lo que deparará tu siguiente vuelta, pero ahora con mucha alegría.',
+  cierre: 'Felices 19 vueltas al sol Ari',
+  despedida: 'Con cariño,',
+  firma: '- Diego',
   mensajes: [
     'El universo estrenó una estrella nueva.',
     'Primeros pasos… y primeras travesuras.',
@@ -75,7 +79,8 @@ const LIM_LLAMA = 0.725, LIM_ANILLO = 0.535;
 /* ---------- paleta ---------- */
 const PAL = { k: '#140a26', R: '#e8213a', r: '#a8102a', Y: '#ffd23f', y: '#c98a00', B: '#2f7bff', b: '#1844b0', C: '#46d9ff',
   G: '#33cc55', W: '#ffffff', w: '#c8cfdf', s: '#9aa3b5', m: '#5b6275', N: '#7b4a2a', n: '#b0743f', c: '#4a2a17', e: '#efe0c2',
-  P: '#ff4d8d', p: '#ffb3d1', O: '#ff8c1a', V: '#9b6bff', K: '#000000', D: '#3a3a46' };
+  P: '#ff4d8d', p: '#ffb3d1', O: '#ff8c1a', V: '#9b6bff', K: '#000000', D: '#3a3a46',
+  F: '#cd2e3a', A: '#0f4fb8', H: '#86bd45', h: '#5f9630', v: '#b5dc7d' };
 const C_FUEGO = ['#ffffff', '#fff27a', '#ffc23a', '#ff8c1a', '#ff4b2b', '#a8102a'];
 const C_ROSA = ['#ffffff', '#ffb3d1', '#ff6fae', '#ff2bd6', '#a01a8a'];
 const C_CIAN = ['#ffffff', '#b8f4ff', '#46d9ff', '#2f7bff', '#1844b0'];
@@ -110,6 +115,8 @@ const F = {
   '«': '00000 00101 01010 10100 01010 00101 00000', '»': '00000 10100 01010 00101 01010 10100 00000', '(': '00010 00100 01000 01000 01000 00100 00010',
   ')': '01000 00100 00010 00010 00010 00100 01000', '·': '00000 00000 00000 01100 01100 00000 00000', '…': '00000 00000 00000 00000 00000 00000 10101',
   '▲': '00000 00100 00100 01110 01110 11111 00000', '▼': '00000 11111 01110 01110 00100 00100 00000', '♥': '00000 01010 11111 11111 01110 00100 00000',
+  '◀': '00010 00110 01110 11110 01110 00110 00010', '▶': '01000 01100 01110 01111 01110 01100 01000',
+  '=': '00000 00000 11111 00000 11111 00000 00000',
   '♪': '00111 00101 00100 00100 01100 11100 11000', '|': '01010 01010 01010 01010 01010 01010 01010', '×': '00000 10001 01010 00100 01010 10001 00000'
 };
 const ACENTOS = { 'Á': ['A', '00010 00100'], 'É': ['E', '00010 00100'], 'Í': ['I', '00010 00100'], 'Ó': ['O', '00010 00100'],
@@ -192,26 +199,159 @@ const SPR = {
     hacerSprite(['...W...', '...Y...', 'YYYYYYY', '.YYWYY.', '..YYY..', '.YY.YY.', 'Y.....Y'])],
   corazon: [hacerSprite(['.RR.RR.', 'RpRRRRR', 'RRRRRRR', '.RRRRR.', '..RRR..', '...R...']),
     hacerSprite(['.PP.PP.', 'PpPPPPP', 'PPPPPPP', '.PPPPP.', '..PPP..', '...P...'])],
+  candado: hacerSprite(['..sssss..', '.s.....s.', '.s.....s.', '.s.....s.', 'YYYYYYYYY', 'YYYYkYYYY', 'YYYkkkYYY', 'YYYYkYYYY', 'YYYYkYYYY', 'yyyyyyyyy']),
   corazonVacio: hacerSprite(['.ss.ss.', 's..s..s', 's.....s', '.s...s.', '..s.s..', '...s...'])
 };
 
-/* Objetos que regala el agujero blanco al final */
+/* Los seis objetos secretos: en el juego salen como «?»; al final se revelan los que se atraparon (mini y filas) */
 const OBJETOS = [
-  { id: 'corazon', filas: [
+  { id: 'corazon', nombre: 'Corazón', mini: [
+      '.kkk...kkk.',
+      'kRRRk.kRRRk',
+      'kRpRRkRRRRk',
+      'kRpRRRRRRRk',
+      'kRRRRRRRRrk',
+      '.kRRRRRRrk.',
+      '..kRRRRrk..',
+      '...kRRrk...',
+      '....krk....',
+      '.....k.....'],
+    filas: [
     '...kkk...kkk...', '..kRRRk.kRRRk..', '.kRppRRkRRRRRk.', '.kRpRRRRRRRRRk.', '.kRRRRRRRRRRRk.', '.kRRRRRRRRRRrk.',
     '..kRRRRRRRRrk..', '...kRRRRRRrk...', '....kRRRRrk....', '.....kRRrk.....', '......krk......', '.......k.......'] },
-  { id: 'trompeta', filas: [
+  { id: 'trompeta', nombre: 'Trompeta', mini: [
+      '....kkkkkkk....kk',
+      '....kWkWkWk...kYk',
+      '....kYkYkYk..kYYk',
+      'kkkkkYkYkYkkkYYYk',
+      'kYYYYYYYYYYYYYWYk',
+      'kkkkkYkYkYkkkYYyk',
+      '....kYkYkYk..kYyk',
+      '....kyyyyyk...kyk',
+      '....kkkkkkk....kk'],
+    filas: [
     '..............................kk', '.........kkk.kkk.kkk.........kYk', '.........kWk.kWk.kWk........kYYk',
     '..........k...k...k........kYYYk', '.........kYk.kYk.kYk......kYYYYk', 'kkk......kYk.kYk.kYk....kkYYWYYk',
     'kWYkkkkkkkYkkkYkkkYkkkkkYYYWYYYk', 'kYYYYYYYYYYYYYYYYYYYYYYYYYYWYYYk', 'kyykkkkkkkYkkkYkkkYkkkkkyyyWyyyk',
     'kkk......kYk.kYk.kYk....kkyyWyyk', '.........kYYYYYYYYYYk.....kyyyyk', '.........kkkkkkkkkkkk......kyyyk',
     '............................kyyk', '.............................kyk', '..............................kk'] },
-  { id: 'cafe', filas: [
+  { id: 'cafe', nombre: 'Café', mini: [
+      '...w..w..w....',
+      '..w..w..w.....',
+      '..............',
+      '.kkkkkkkkkk...',
+      'kccnccccncck..',
+      'kWWWWWWWWWWkkk',
+      'kWWRRWRRWWWk.k',
+      'kWWRRRRRWWWk.k',
+      'kwWWRRRWWWWkkk',
+      '.kwWWRWWWWk...',
+      '..kkkkkkkk....',
+      'kwwwwwwwwwwk..',
+      '.kkkkkkkkkk...'],
+    filas: [
     '....w...w...w.....', '.....w...w...w....', '....w...w...w.....', '.....w...w...w....', '..................',
     '..kkkkkkkkkkkk....', '.kccnccccccnccck..', '.kWWWWWWWWWWWWkkk.', '.kWWWWWWWWWWWWk.kk', '.kWWWWRRWRRWWWk..k',
     '.kwWWWRRRRRWWWk..k', '.kwWWWWRRRWWWWk.kk', '.kwwWWWWRWWWWwkkk.', '..kwwWWWWWWWwk....', '...kkwwwwwwkk.....',
     'kkkkkkkkkkkkkkkk..', '.kwwwwwwwwwwwwk...', '..kkkkkkkkkkkk....'] },
-  { id: 'guacamaya', filas: [
+  { id: 'matcha', nombre: 'Matcha', mini: [
+      '.......kk.',
+      '......kPk.',
+      '.kkkkkkPkk',
+      'kwwwwwkPwk',
+      'kHHHHHkPHk',
+      'kHWWHHkPHk',
+      'kHWwHHHkHk',
+      'kHHHHWWHHk',
+      '.kvHHWwvk.',
+      '.kevvveek.',
+      '.kWeeeeek.',
+      '.kWeeeeek.',
+      '..kWeeek..',
+      '..kkkkkk..'],
+    filas: [
+    '..........kkk...',
+    '.........kPpk...',
+    '.........kPk....',
+    '..kkkkkkkkPkkkk.',
+    '.kwwwwwwwkPkwwwk',
+    '.kvHHHHHHkPkHHHk',
+    '.kHHWWWHHkPkHHHk',
+    '.kHHWwwHHHkHHHHk',
+    '.kHHWwwHHHHWWWHk',
+    '.kHhHHHHHHHWwwHk',
+    '.kHHHHHhHHHWwwHk',
+    '..kvHHHHHvHHHvk.',
+    '..kevHvevvHvevk.',
+    '..keevveeevveek.',
+    '..kWeeeeeeeeeek.',
+    '..kWeeeeeeeeeek.',
+    '..kWeeeeeeeeewk.',
+    '...kWeeeeeeewk..',
+    '...kWeeeeeeewk..',
+    '...kwwwwwwwwwk..',
+    '....kkkkkkkkk...'] },
+  { id: 'corea', nombre: 'Corea', mini: [
+      'kkkkkkkkkkkkkkkkkkk',
+      'kWWWWWWWWWWWWWWWWWk',
+      'kWWWKWKWWWWWKWKWWWk',
+      'kWWKWKWWFFFWWKWKWWk',
+      'kWKWKWWFFFFFWWKWKWk',
+      'kWWWWWWFFFFAWWWWWWk',
+      'kWWWWWWFFAAAWWWWWWk',
+      'kWWWWWWFAAAAWWWWWWk',
+      'kWKWKWWAAAAAWWKWKWk',
+      'kWWKWKWWAAAWWKWKWWk',
+      'kWWWKWKWWWWWKWKWWWk',
+      'kWWWWWWWWWWWWWWWWWk',
+      'kkkkkkkkkkkkkkkkkkk'],
+    filas: [
+    'kkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkk',
+    'kWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWk',
+    'kWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWk',
+    'kWWWWKWWWWWWWWWWWWWWWWWWWWWWWWWWKWWWWk',
+    'kWWWKWWWKWWWWWWWWWWWWWWWWWWWWKWWWKWWWk',
+    'kWWWKWWKWWWKWWWWWWWWWWWWWWKWWWKWWWWWWk',
+    'kWWKWWWKWWKWWWWWWWWWWWWWWWWKWWKWWWWWWk',
+    'kWWKWWKWWWKWWWWWWFFFFWWWWWWWWWWKWWKWWk',
+    'kWKWWWKWWKWWWWWFFFFFFFFWWWWWWWWKWWWKWk',
+    'kWWWWKWWWKWWWWFFFFFFFFFFWWWWKWWWKWWWWk',
+    'kWWWWWWWKWWWWWFFFFFFFFFFWWWWWKWWWWWWWk',
+    'kWWWWWWWWWWWWAFFFFFFFFFFFWWWWWWWWWWWWk',
+    'kWWWWWWWWWWWWAFFFFFAAAAFFWWWWWWWWWWWWk',
+    'kWWWWWWWWWWWWAAFFFFAAAAAFWWWWWWWWWWWWk',
+    'kWWWWWWWWWWWWAAAAAAAAAAAFWWWWWWWWWWWWk',
+    'kWWWWWWWKWWWWWAAAAAAAAAAWWWWWKWWWWWWWk',
+    'kWWWWKWWWKWWWWAAAAAAAAAAWWWWKWWWKWWWWk',
+    'kWKWWWKWWKWWWWWAAAAAAAAWWWWWWWWKWWWKWk',
+    'kWWKWWWWWWKWWWWWWAAAAWWWWWWWWWWWWWKWWk',
+    'kWWKWWWWWWKWWWWWWWWWWWWWWWWKWWWWWWWWWk',
+    'kWWWKWWKWWWKWWWWWWWWWWWWWWKWWWKWWWWWWk',
+    'kWWWKWWWKWWWWWWWWWWWWWWWWWWWWKWWWKWWWk',
+    'kWWWWKWWWWWWWWWWWWWWWWWWWWWWWWWWKWWWWk',
+    'kWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWk',
+    'kWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWk',
+    'kkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkk'] },
+  { id: 'guacamaya', nombre: 'Guacamaya', mini: [
+      '...kkkkk....',
+      '..kRRRRRk...',
+      '.kWWWRRRRk..',
+      'keWKWWRRRk..',
+      'keekWRRRRRk.',
+      'kekkRRRRRRk.',
+      '.kkRRRRRRRRk',
+      '..kRRYYYYRRk',
+      '..kRYYYYYYRk',
+      '..kRGGGGGGRk',
+      '..kRBBBBBBBk',
+      '...kRBBBBBk.',
+      '.kkkkkBBBk..',
+      'knnnnnkBBk..',
+      '.kkkkkRBBk..',
+      '......kRBk..',
+      '.......kBk..',
+      '........k...'],
+    filas: [
     '.......kkkkk..........', '......kRRRRRkk........', '.....kRRRRRRRRk.......', '....kWWWWRRRRRRk......',
     '...kkWKWWWRRRRRk......', '..keekWWWWRRRRRRk.....', '.keeeekWWRRRRRRRk.....', '.keekDDkWRRRRRRRk.....',
     '.kekkDDkRRRRRRRRk.....', '..kk.kkRRRRRRRRRRk....', '....kRRRRRRRRRRRRk....', '....kRRRRRYYYYRRRRk...',
@@ -272,7 +412,7 @@ function contorno(filas) {
   }
   return puntos;
 }
-for (const o of OBJETOS) { o.spr = hacerSprite(o.filas); o.cont = contorno(o.filas); }
+for (const o of OBJETOS) { o.spr = hacerSprite(o.filas); o.cont = contorno(o.filas); o.min = hacerSprite(o.mini); }
 
 /* Rocas y planetas: pixel art generado */
 function hacerRoca(r, semilla) {
@@ -374,6 +514,7 @@ function ajustar() {
   CX = Math.floor(VW / 2);
   CYJ = Math.round(30 + (VH - 30 - 54) / 2);
   if (estado === 'final') prepararFinal(); else CY = CYJ;
+  if (manual) manual.altos = PAGINAS.map(p => (p ? p(0) : 0));
   crearNebulosa(); crearEstrellasFondo(); crearScan();
 }
 function crearScan() {
@@ -637,15 +778,20 @@ pantalla.addEventListener('pointerdown', e => {
   try { pantalla.setPointerCapture(e.pointerId); } catch (err) { /* sin captura */ }
   const p = aVirtual(e);
   const b = botones.find(b => p.x >= b.x && p.x < b.x + b.w && p.y >= b.y && p.y < b.y + b.h);
-  toques.set(e.pointerId, { y0: e.clientY, boton: !!b });
+  toques.set(e.pointerId, { x0: e.clientX, y0: e.clientY, boton: !!b });
   if (b) { b.accion(); return; }
-  if (estado === 'inicio') empezar();
-  else if (estado === 'pausa') alternarPausa();
-  else if (estado === 'final' && fin && fin.t > 6) lanzarFuego(p.x, p.y, elegir(['estrella', 'corazon', 'circulo', '19']));
+  if (estado === 'pausa') alternarPausa();
+  else if (estado === 'final' && fin.abierta) fin.tLee = Math.max(fin.tLee, 60);     // un toque termina de escribir el mensaje
+  else if (estado === 'final' && fin.t > 6) lanzarFuego(p.x, p.y, elegir(['estrella', 'corazon', 'circulo', '19']));
 });
 pantalla.addEventListener('pointermove', e => {
   const t = toques.get(e.pointerId);
   if (!t || t.boton) return;
+  if (estado === 'manual') {                                   // deslizar a los lados pasa la página
+    const dx = e.clientX - t.x0;
+    if (Math.abs(dx) > 36) { pasarPagina(dx < 0 ? 1 : -1); t.boton = true; }
+    return;
+  }
   const umbral = 16, dy = e.clientY - t.y0;
   if (dy < -umbral) { subir(); t.y0 = e.clientY; } else if (dy > umbral) { bajar(); t.y0 = e.clientY; }
 });
@@ -659,6 +805,12 @@ addEventListener('keydown', e => {
   if (e.repeat) return;
   if (k === 'arrowup' || k === 'w') subir();
   if (k === 'arrowdown' || k === 's') bajar();
+  if (estado === 'manual') {
+    if (k === 'arrowright') pasarPagina(1);
+    if (k === 'arrowleft') pasarPagina(-1);
+    if (k === 'escape') cerrarManual();
+    return;
+  }
   if (k === 'escape' || k === 'p') alternarPausa();
   if (k === 'm') alternarMudo();
   if ((k === 'enter' || k === ' ') && estado === 'inicio') empezar();
@@ -688,6 +840,70 @@ function alternarPausa() {
 }
 function cerrar() { musicaParar(); if (A.ctx) A.ctx.suspend(); parent.postMessage('cerrarAriana', '*'); }
 
+/* ---------- objetos secretos: uno cada 3 vueltas, con una sola vuelta para atraparlo ---------- */
+const CADA = 3;
+const secretos = [];                       // el agujerito abierto en este momento (sin decir qué trae)
+const hallados = [];                       // lo atrapado en esta partida
+let bolsa = [];
+const coleccion = new Set((localStorage.getItem('19v_hallados') || '').split(',').filter(id => OBJETOS.some(o => o.id === id)));   // revelados en partidas terminadas
+const mezclar = arr => { const a = [...arr]; for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+const cuentaObjetos = () => `OBJETOS ${hallados.length}/${OBJETOS.length}`;
+const haySecreto = (carril, th, margen) => secretos.some(r => r.carril === carril && Math.abs(difAng(r.th, th)) < margen);
+function reiniciarSecretos() { secretos.length = 0; hallados.length = 0; bolsa = mezclar(OBJETOS); }
+function abrirSecreto() {
+  if (!bolsa.length) return;
+  // Lugar y carril al azar, siempre por delante del cohete y con tiempo para reaccionar.
+  const th = TH0 - azar(1.6, 5.2), carril = Math.floor(Math.random() * 3), p = posMundo(th, CARRILES[carril]);
+  secretos.push({ o: bolsa.pop(), th, carril, nace: tiempo });
+  for (let j = rocas.length - 1; j >= 0; j--) if (rocas[j].carril === carril && Math.abs(difAng(rocas[j].th, th)) < 0.4) rocas.splice(j, 1);
+  rafaga(p.x, p.y, 30, { col: C_ORO, vel: [0.1, 0.6], vida: [0.5, 1.1], cruz: true });
+  SFX.objeto(0);
+  alertaTranquila('¡OBJETO SECRETO! ATRÁPALO', completadas === CONFIG.vueltas - 1 ? 1.4 : 2.6);
+}
+/* Al terminar la vuelta, el que no se atrapó se cierra y ya no vuelve */
+function cerrarSecretos() {
+  for (const r of secretos) { const p = posMundo(r.th, CARRILES[r.carril]); rafaga(p.x, p.y, 16, { col: C_VIOLETA, vel: [0.05, 0.3], vida: [0.4, 0.8] }); }
+  if (secretos.length && estado === 'jugando') alertaTranquila('SE ESCAPÓ UN OBJETO', 1.8);
+  secretos.length = 0;
+}
+function atraparSecreto(r, x, y) {
+  secretos.splice(secretos.indexOf(r), 1); hallados.push(r.o);
+  SFX.objeto(hallados.length);
+  rafaga(x, y, 34, { col: C_ORO, vel: [0.1, 0.8], vida: [0.5, 1.2], cruz: true });
+  if (vidas < 3) vidas++; else ondaDeAmor(x, y);
+  alertaTranquila(`¡LO TIENES! ${cuentaObjetos()}`, 2.2);
+}
+/* Mini agujero negro con luz: es algo bueno, pero no se sabe qué */
+function agujerito(x, y, k = 1, encendido = true) {
+  x = Math.round(x); y = Math.round(y);
+  const pulso = Math.floor(tiempo * 5) % 3;
+  if (encendido) {
+    g.globalAlpha = 0.16; disco(x, y, (13 + pulso) * k, '#ffe14d'); g.globalAlpha = 0.3; disco(x, y, 10 * k, '#ffe9a0'); g.globalAlpha = 1;
+    for (let i = 0; i < 5; i++) { const f = (tiempo * 0.7 + i / 5) % 1, a = i * 1.26 + tiempo * 0.6 + f * 3.5; px(x + Math.cos(a) * (17 - 9 * f) * k, y + Math.sin(a) * (17 - 9 * f) * k, f > 0.6 ? '#ffe14d' : '#ffffff'); }
+  }
+  // disco de luz inclinado: media vuelta por detrás del hoyo y media por delante
+  const aro = delante => {
+    for (let i = 0; i < 64; i++) {
+      const a = i / 64 * PI2, ey = Math.sin(a) * 4;
+      if ((ey > 0) !== delante) continue;
+      for (const [r, cols] of [[14, ['#9b6bff', '#46d9ff']], [12, ['#ffffff', '#ffe14d']]]) {
+        const ex = Math.cos(a) * r, e2 = Math.sin(a) * r * 0.3, c = Math.floor(i / 8 + tiempo * 6) % 2;
+        px(x + (ex * 0.94 + e2 * 0.34) * k, y + (e2 * 0.94 - ex * 0.34) * k, encendido ? cols[c] : '#4a3a7a');
+      }
+    }
+  };
+  aro(false);
+  disco(x, y, 8 * k, encendido ? '#ffd76a' : '#33245c'); disco(x, y, 7 * k, '#05010f');
+  aro(true);
+  if (encendido) disco(x, y, 5 * k, '#05010f');
+  if (k > 0.6) texto('?', x + 0.5, y - 3, encendido ? '#ffffff' : '#9b8cff', 1, 1, null);
+}
+/* Un aviso de peligro nunca se tapa con uno de objeto */
+function alertaTranquila(t, dur) {
+  if ((evento && evento.fase === 'aviso') || cometas.some(c => c.fase === 'aviso')) return;
+  mostrarAlerta(t, dur);
+}
+
 /* ---------- flujo del juego ---------- */
 function limpiarPeligros() {
   rocas.length = 0; ovnis.length = 0; balas.length = 0; cometas.length = 0; recogibles.length = 0; ondas.length = 0;
@@ -697,7 +913,7 @@ function limpiarPeligros() {
 }
 function reiniciarTodo() {
   completadas = 0; progreso = 0; vidas = 3; estrellasJ = 0; explosiones = 0;
-  limpiarPeligros(); particulas.length = 0; letras.length = 0; fuegos.length = 0;
+  limpiarPeligros(); reiniciarSecretos(); particulas.length = 0; letras.length = 0; fuegos.length = 0;
   fin = null; aviso = null; alerta = null; CY = CYJ;
   for (const p of PLANETAS) p.vuelo = null;
 }
@@ -708,6 +924,10 @@ function empezar() {
   if (TACTIL && !INCRUSTADO && document.documentElement.requestFullscreen) document.documentElement.requestFullscreen().catch(() => {});
   const v = parseInt(PARAMS.get('vuelta'), 10);
   if (v > 1 && completadas === 0) completadas = clamp(v - 1, 0, CONFIG.vueltas - 1);
+  if (PARAMS.has('final') && completadas === 0) {               // prueba: ?final (los 6), ?final=3 (sólo 3), ?final=0 (ninguno)
+    completadas = CONFIG.vueltas - 1;
+    hallados.push(...bolsa.slice(0, PARAMS.get('final') === '' ? OBJETOS.length : clamp(+PARAMS.get('final') || 0, 0, OBJETOS.length)));
+  }
   limpiarPeligros(); ponerEnSalida(); vidas = 3;
   estado = 'cuenta'; cuenta = 3; SFX.cuenta(false);
   pista = completadas === 0 ? 7 : 0;
@@ -724,12 +944,14 @@ function iniciarJuego() {
 }
 function completarVuelta() {
   completadas++;
+  cerrarSecretos();
   SFX.vuelta();
   rafaga(cohete.x, cohete.y, 40, { col: C_ORO, vel: [0.2, 0.9], vida: [0.6, 1.2], cruz: true });
   flashA = 0.18; flashCol = '#ffe14d';
   if (completadas >= CONFIG.vueltas) { ganar(); return; }
   const n = completadas;
   mostrarAviso(`¡VUELTA ${n}!`, `${n} ${n === 1 ? 'AÑO' : 'AÑOS'} · ${CONFIG.mensajes[n - 1] || ''}`, 3.2);
+  if (n % CADA === 0) abrirSecreto();
   if (n === CONFIG.vueltas - 1) setTimeout(() => { if (estado === 'jugando') mostrarAlerta('¡ÚLTIMA VUELTA!', 2.4); }, 1500);
 }
 function mostrarAviso(titulo, sub, dur = 2.4) { aviso = { titulo, sub, t: 0, dur }; }
@@ -760,8 +982,11 @@ function radioVisible(a) {
 }
 function grupoRocas() {
   const L = vueltaActual(), th = cohete.th - 2.7;
-  let carriles = [Math.floor(Math.random() * 3)];
-  if (Math.random() < clamp((L - 4) * 0.045, 0, 0.38)) { const libre = Math.floor(Math.random() * 3); carriles = [0, 1, 2].filter(c => c !== libre); }
+  // Las rocas no aparecen encima de un objeto secreto: su lugar siempre queda libre.
+  const libres = [0, 1, 2].filter(c => !haySecreto(c, th, 0.36));
+  if (!libres.length) return;
+  let carriles = [elegir(libres)];
+  if (Math.random() < clamp((L - 4) * 0.045, 0, 0.38)) { const hueco = libres.length < 3 ? -1 : Math.floor(Math.random() * 3); carriles = libres.filter(c => c !== hueco); }
   for (const c of carriles) {
     rocas.push({ th: th + azar(-0.03, 0.03), carril: c, r: CARRILES[c], spr: elegir(SPR_ROCAS), rot: Math.random() * PI2, vr: azar(-2, 2),
       vth: azar(0.03, 0.12), t: 0, deriva: L >= 8 && carriles.length === 1 && Math.random() < 0.28 });
@@ -769,7 +994,7 @@ function grupoRocas() {
 }
 function crearRecogible(tipo) {
   const th = cohete.th - azar(2.1, 2.7);
-  let opciones = [0, 1, 2].filter(c => !rocas.some(r => r.carril === c && Math.abs(difAng(r.th, th)) < 0.3));
+  const opciones = [0, 1, 2].filter(c => !haySecreto(c, th, 0.25) && !rocas.some(r => r.carril === c && Math.abs(difAng(r.th, th)) < 0.3));
   if (!opciones.length) return;
   const c = elegir(opciones);
   recogibles.push({ tipo, th, carril: c, t: 0, vida: 9 });
@@ -986,19 +1211,25 @@ function colisiones() {
       if (vidas < 3) vidas++; else ondaDeAmor(x, y);
     }
   }
+  for (const r of [...secretos]) {
+    const p = posMundo(r.th, CARRILES[r.carril]);
+    if (Math.hypot(p.x - x, p.y - y) < 0.09) atraparSecreto(r, p.x, p.y);
+  }
 }
 
-/* ---------- final: supernova, agujero blanco y regalos ---------- */
-const T_EXPLOTA = 3.0, T_AGUJERO = 4.0, T_SALE = 5.2, T_OBJ = 5.6, DUR_OBJ = 3.6;
+/* ---------- final: supernova, agujero blanco y objetos ---------- */
+const T_EXPLOTA = 3.0, T_AGUJERO = 4.0, T_SALE = 5.2, T_OBJ = 5.6;
+/* Cada objeto: el cohete traza el contorno, se llena, se queda quieto y se va a la órbita */
+const U_TRAZO = 1.5, U_LLENO = 2.05, U_QUIETO = 2.55, DUR_OBJ = 2.9;
 function ganar() {
   estado = 'final';
   musicaParar();
   for (const r of rocas) { const p = posMundo(r.th, r.r); rafaga(p.x, p.y, 10, { col: C_ORO, vel: [0.1, 0.6], cruz: true }); }
   for (const o of ovnis) volverAmor(o.x, o.y, 24);
   for (const b of balas) volverAmor(b.x, b.y, 4);
-  limpiarPeligros();
-  fin = { t: 0, solR: R_SOL, choques: [], agujero: 0, explotado: false, coheteFuera: false, rastro: [], actual: -1, pix: null,
-    lineasHechas: 0, melodia: false, carta: false, tCarta: 0, ultimoFuego: 0, angCohete: 0, colapso: false };
+  limpiarPeligros(); secretos.length = 0;
+  fin = { t: 0, lista: OBJETOS.filter(o => hallados.includes(o)), solR: R_SOL, choques: [], agujero: 0, explotado: false, coheteFuera: false, rastro: [], actual: -1, pix: null,
+    lineasHechas: 0, melodia: false, carta: false, abierta: false, apertura: 0, tLee: 0, ultimoFuego: 0, angCohete: 0, colapso: false };
   prepararFinal();
   mostrarAviso('¡19 VUELTAS!', '', 2.4);
   SFX.vuelta();
@@ -1010,21 +1241,21 @@ function prepararFinal() {
   const e0 = anchoTexto(L[0], 3) <= VW - 8 ? 3 : 2;
   const e1 = anchoTexto(L[1], 2) <= VW - 8 ? 2 : 1;
   const y0 = 22, y1 = y0 + 7 * e0 + 7, y2 = y1 + 7 * e1 + 9;
-  fin.msg = envolver(CONFIG.mensajeFinal, Math.floor((VW - 20) / 6));
-  fin.cartaH = 10 + 14 + fin.msg.length * 10 + 4 + 10 + 4 + 22 + 8;
-  fin.cartaY = VH - fin.cartaH - 6;
-  // «ARI» tan grande como quepa, dejando espacio para los regalos que orbitan
+  // «ARI» tan grande como quepa: a su lado va la estrella de Belén y abajo orbitan los objetos
+  const suelo = VH - 34;
   let e2 = 7;
-  while (e2 > 3 && (anchoTexto(L[2], e2) > VW - 16 || fin.cartaY - (y2 + 7 * e2) < 110)) e2--;
+  while (e2 > 3 && (anchoTexto(L[2], e2) > VW - 60 || suelo - (y2 + 7 * e2) < 130)) e2--;
   fin.lineas = [
     { t: L[0], esc: e0, y: y0, colores: ['#fff6b0', '#fff27a', '#ffe14d', '#ffd23f', '#ffc23a', '#ffa82b', '#ff8c1a'] },
     { t: L[1], esc: e1, y: y1, colores: ['#ffd6ea', '#ffb3d1', '#ff9ac3', '#ff6fae', '#ff4d9a', '#ff2bd6', '#e01ac0'] },
     { t: L[2], esc: e2, y: y2, colores: ['#fff27a', '#ffd23f', '#ff9a1f', '#ff6fae', '#ff2bd6', '#b44bff', '#6f6bff'] }
   ];
   fin.textoAbajo = y2 + 7 * e2;
-  fin.cy = Math.round((fin.textoAbajo + fin.cartaY) / 2);
-  fin.rOrb = Math.max(24, Math.min(62, (fin.cartaY - fin.textoAbajo) / 2 - 18));
-  fin.esc = OBJETOS.map(o => clamp(Math.floor(Math.min((VW * 0.84) / o.spr.w, (Math.min(fin.cy - 10, VH - 10 - fin.cy) * 2) / o.spr.h)), 2, 6));
+  fin.cy = Math.round((fin.textoAbajo + suelo) / 2);
+  fin.rOrb = clamp(Math.min(VW / 2 - 24, (suelo - fin.textoAbajo) / 2 - 16), 24, 72);
+  const derecha = CX + anchoTexto(L[2], e2) / 2;
+  fin.belen = [derecha + (VW - derecha) / 2, y2 + 3.5 * e2 - 4];
+  fin.esc = fin.lista.map(o => clamp(Math.floor(Math.min((VW * 0.84) / o.spr.w, (Math.min(fin.cy - 10, VH - 10 - fin.cy) * 2) / o.spr.h)), 2, 6));
   if (estado === 'final' && fin.t > 3.3) CY = fin.cy;
 }
 function supernova() {
@@ -1075,7 +1306,7 @@ function agregarRastro(x, y) {
   fin.rastro.push([x, y]);
 }
 const posContorno = (o, s, p) => [CX + (p[0] - o.spr.w / 2) * s, CY + (p[1] - o.spr.h / 2) * s];
-const posOrbita = (j, t) => { const a = j * PI2 / OBJETOS.length - Math.PI / 2 + (t - T_OBJ) * 0.4; return [CX + Math.cos(a) * fin.rOrb, CY + Math.sin(a) * fin.rOrb * 0.92]; };
+const posOrbita = (j, t) => { const a = j * PI2 / fin.lista.length - Math.PI / 2 + (t - T_OBJ) * 0.4; return [CX + Math.cos(a) * fin.rOrb, CY + Math.sin(a) * fin.rOrb * 0.92]; };
 function actualizarFinal(dt) {
   const f = fin, t = (f.t += dt);
   if (t < 2.6) {
@@ -1105,14 +1336,23 @@ function actualizarFinal(dt) {
     ponerCohete(CX, CY);
   }
   if (t >= T_OBJ) actualizarObjetos(dt, t);
-  else if (f.coheteFuera) { const p = posContorno(OBJETOS[0], f.esc[0], OBJETOS[0].cont[0]); acercarCohete(p[0], p[1], dt, 5); }
-  const TT = T_OBJ + DUR_OBJ * OBJETOS.length;
+  else if (f.coheteFuera && f.lista.length) { const p = posContorno(f.lista[0], f.esc[0], f.lista[0].cont[0]); acercarCohete(p[0], p[1], dt, 5); }
+  const TT = T_OBJ + DUR_OBJ * f.lista.length;
   if (t > TT - 0.5 && t - f.ultimoFuego > (t < TT + 8 ? 0.55 : 1.3)) { lanzarFuego(); f.ultimoFuego = t; }
   if (f.lineasHechas === 0 && t > TT) { formarLinea(0); f.lineasHechas = 1; }
   if (f.lineasHechas === 1 && t > TT + 1.1) { formarLinea(1); f.lineasHechas = 2; }
   if (f.lineasHechas === 2 && t > TT + 2.3) { formarLinea(2); f.lineasHechas = 3; lanzarFuego(CX, f.lineas[2].y + 10, '19'); }
   if (!f.melodia && t > TT + 0.3) { f.melodia = true; tocarCumple(); }
-  if (!f.carta && t > TT + 5.2) { f.carta = true; f.tCarta = t; if (estrellasJ > record) { record = estrellasJ; localStorage.setItem('19v_record', record); } }
+  if (!f.carta && t > TT + 6.5) {
+    f.carta = f.abierta = true;
+    formulaLista = true; localStorage.setItem('19v_formula', '1');
+    for (const o of f.lista) coleccion.add(o.id);
+    localStorage.setItem('19v_hallados', [...coleccion].join(','));
+    if (estrellasJ > record) { record = estrellasJ; localStorage.setItem('19v_record', record); }
+    SFX.vuelta();
+  }
+  f.apertura = clamp(f.apertura + (f.abierta ? 1 : -1) * dt * 1.8, 0, 1);
+  if (f.apertura >= 1) f.tLee += dt;
 }
 function acercarCohete(x, y, dt, vel) {
   const [cx, cy] = aPant(cohete.x, cohete.y), k = 1 - Math.exp(-vel * dt);
@@ -1121,20 +1361,20 @@ function acercarCohete(x, y, dt, vel) {
 }
 function actualizarObjetos(dt, t) {
   const f = fin, u0 = t - T_OBJ, i = Math.floor(u0 / DUR_OBJ), u = u0 - i * DUR_OBJ;
-  if (i >= OBJETOS.length) {
+  if (i >= f.lista.length) {
     f.angCohete -= dt * 1.1;
     const R = f.rOrb + 14;
     acercarCohete(CX + Math.cos(f.angCohete) * R, CY + Math.sin(f.angCohete) * R * 0.92, dt, 6);
     return;
   }
-  const o = OBJETOS[i], s = f.esc[i];
+  const o = f.lista[i], s = f.esc[i];
   if (f.actual !== i) {
     f.actual = i; f.rastro = []; f.pix = null;
     rafaga(CX, CY, 30, { col: elegir([C_ROSA, C_ORO, C_CIAN]), vel: [15, 60], vida: [0.5, 1], v: true, cruz: true });
     SFX.objeto(i + 1);
   }
-  if (u < 1.9) {
-    const q = u / 1.9, n = o.cont.length, idx = Math.min(n - 1, Math.floor(q * n)), fr = q * n - idx;
+  if (u < U_TRAZO) {
+    const q = u / U_TRAZO, n = o.cont.length, idx = Math.min(n - 1, Math.floor(q * n)), fr = q * n - idx;
     const a = posContorno(o, s, o.cont[idx]), b = posContorno(o, s, o.cont[(idx + 1) % n]);
     const x = lerp(a[0], b[0], fr), y = lerp(a[1], b[1], fr);
     ponerCohete(x, y); agregarRastro(x, y);
@@ -1142,11 +1382,11 @@ function actualizarObjetos(dt, t) {
   } else {
     if (!f.pix) {
       f.pix = [];
-      o.filas.forEach((fila, j) => { for (let k = 0; k < fila.length; k++) { const col = PAL[fila[k]]; if (col) f.pix.push({ tx: CX + (k - o.spr.w / 2) * s, ty: CY + (j - o.spr.h / 2) * s, col, del: Math.random() * 0.3 }); } });
+      o.filas.forEach((fila, j) => { for (let k = 0; k < fila.length; k++) { const col = PAL[fila[k]]; if (col) f.pix.push({ tx: CX + (k - o.spr.w / 2) * s, ty: CY + (j - o.spr.h / 2) * s, col, del: Math.random() * 0.18 }); } });
     }
-    const sig = OBJETOS[i + 1];
-    if (sig) { const p = posContorno(sig, f.esc[i + 1], sig.cont[0]); if (u > 2.4) acercarCohete(p[0], p[1], dt, 4); }
-    else if (u > 2.4) acercarCohete(CX + f.rOrb + 14, CY, dt, 3);
+    const sig = f.lista[i + 1];
+    if (sig) { const p = posContorno(sig, f.esc[i + 1], sig.cont[0]); if (u > U_LLENO) acercarCohete(p[0], p[1], dt, 6); }
+    else if (u > U_LLENO) acercarCohete(CX + f.rOrb + 14, CY, dt, 4);
   }
 }
 
@@ -1225,6 +1465,21 @@ function dibujarEstrellas(dt) {
     g.fillRect(x, y, 1, 1);
     if (e.b > 0.94 && b > 0.8) { g.fillRect(x - 1, y, 3, 1); g.fillRect(x, y - 1, 1, 3); }
   }
+}
+/* Estrella de Belén: parte del paisaje, no se toca */
+function estrellaBelen(x, y) {
+  x = Math.round(x); y = Math.round(y);
+  const l = Math.sin(tiempo * 2.2) > 0.2 ? 1 : 0, cols = ['#ffffff', '#fff6b0', '#ffe14d', '#c98a00'];
+  const rayo = (dx, dy, n) => { for (let i = n; i >= 1; i--) px(x + dx * i, y + dy * i, cols[Math.min(3, Math.floor(i / n * 3.6))]); };
+  anillo(x, y, 7 + l, '#6a4f1e', 3, Math.floor(tiempo * 3)); anillo(x, y, 11 + l, '#3a2c3a', 4, Math.floor(tiempo * 3));
+  rayo(0, -1, 9 + l); rayo(0, 1, 17 + 2 * l); rayo(1, 0, 8 + l); rayo(-1, 0, 8 + l);
+  for (const [dx, dy] of [[1, 1], [1, -1], [-1, 1], [-1, -1]]) rayo(dx, dy, 3 + l);
+  caja(x - 1, y - 2, 3, 5, '#fff6b0'); caja(x - 2, y - 1, 5, 3, '#fff6b0'); caja(x - 1, y - 1, 3, 3, '#ffffff');
+}
+function dibujarBelen() {
+  let x = VW - 21, y = clamp(Math.round(CYJ - CARRILES[2] * S), 62, 112);
+  if (fin) { const k = suave((fin.t - 3.4) / 1.6); x = lerp(x, fin.belen[0], k); y = lerp(y, fin.belen[1], k); }   // al final brilla junto a «ARI»
+  estrellaBelen(x, y);
 }
 function dibujarPlanetas(dt) {
   for (const p of PLANETAS) {
@@ -1313,6 +1568,13 @@ function dibujarEvento() {
     }
   }
 }
+function dibujarSecretos() {
+  if (fin) return;
+  for (const r of secretos) {
+    const p = posMundo(r.th, CARRILES[r.carril]), [x, y] = aPant(p.x, p.y);
+    agujerito(x, y, clamp((tiempo - r.nace) / 0.3, 0.2, 1));
+  }
+}
 function dibujarObjetosJuego() {
   for (const r of recogibles) {
     const p = posMundo(r.th, CARRILES[r.carril]), [x, y] = aPant(p.x, p.y);
@@ -1370,24 +1632,28 @@ function dibujarFinal() {
   }
   if (f.t >= T_OBJ) {
     const u0 = f.t - T_OBJ, i = Math.floor(u0 / DUR_OBJ), u = u0 - i * DUR_OBJ;
-    for (let j = 0; j < Math.min(i, OBJETOS.length); j++) { const [x, y] = posOrbita(j, f.t); dibujarSprite(OBJETOS[j].spr, x, y); }
-    if (i < OBJETOS.length) {
-      const o = OBJETOS[i], s = f.esc[i];
-      const alfaRastro = u < 2.4 ? 1 : Math.max(0, 1 - (u - 2.4) / 0.8);
+    for (let j = 0; j < Math.min(i, f.lista.length); j++) { const [x, y] = posOrbita(j, f.t); dibujarSprite(f.lista[j].spr, x, y); }
+    if (i < f.lista.length) {
+      const o = f.lista[i], s = f.esc[i];
+      // primero es una incógnita; al llenarse el dibujo se revela su nombre
+      const yN = Math.max(24, Math.round(Math.min(f.cy - o.spr.h * s / 2 - 34, 60)));
+      texto(`Encontraste · ${i + 1}/${OBJETOS.length}`, CX, yN, '#ff9ac3', 1, 1, 'borde');
+      if (u >= U_LLENO) texto(o.nombre, CX, yN + 13, AMARILLO, 2, 1, 'borde'); else texto('?', CX, yN + 13, '#9b8cff', 2, 1, 'borde');
+      const alfaRastro = u < U_LLENO ? 1 : Math.max(0, 1 - (u - U_LLENO) / 0.6);
       if (alfaRastro > 0) {
         g.globalAlpha = alfaRastro;
         f.rastro.forEach(([x, y], k) => { g.fillStyle = (k + Math.floor(tiempo * 20)) % 6 < 3 ? '#ff6fae' : '#ffe14d'; g.fillRect(x, y, 1, 1); });
         g.globalAlpha = 1;
       }
-      if (u >= 1.9 && u < 2.6 && f.pix) {
+      if (u >= U_TRAZO && u < U_LLENO && f.pix) {
         for (const p of f.pix) {
-          const e = suave((u - 1.9 - p.del) / 0.4);
+          const e = suave((u - U_TRAZO - p.del) / 0.36);
           if (e <= 0) continue;
           caja(lerp(CX, p.tx, e), lerp(CY, p.ty, e), s, s, p.col);
         }
-      } else if (u >= 2.6 && u < 3.1) dibujarSprite(o.spr, CX, CY, 0, s);
-      else if (u >= 3.1) {
-        const e = suave((u - 3.1) / 0.5), [ox, oy] = posOrbita(i, f.t);
+      } else if (u >= U_LLENO && u < U_QUIETO) dibujarSprite(o.spr, CX, CY, 0, s);
+      else if (u >= U_QUIETO) {
+        const e = suave((u - U_QUIETO) / (DUR_OBJ - U_QUIETO)), [ox, oy] = posOrbita(i, f.t);
         dibujarSprite(o.spr, lerp(CX, ox, e), lerp(CY, oy, e), 0, lerp(s, 1, e));
       }
     }
@@ -1433,6 +1699,7 @@ function dibujarHUD() {
   const L = vueltaActual();
   texto(`VUELTA ${String(L).padStart(2, '0')}/${CONFIG.vueltas}`, CX, 4, NEON, 1, 1);
   texto(`⭐ ${estrellasJ}`, 3, 15, AMARILLO, 1, 0);
+  texto(cuentaObjetos(), 3, 26, '#ff9ac3', 1, 0);
   const gap = 5, x0 = Math.round(CX - (gap * (CONFIG.vueltas - 1)) / 2) - 1;
   for (let i = 0; i < CONFIG.vueltas; i++) {
     const x = x0 + i * gap, hecha = i < completadas, actual = i === completadas && Math.floor(tiempo * 4) % 2;
@@ -1459,9 +1726,10 @@ function dibujarTextos() {
     const vis = aviso.t < 0.15 ? Math.floor(aviso.t * 40) % 2 : 1;
     if (vis) {
       const subs = aviso.sub ? envolver(aviso.sub, Math.floor((VW - 14) / 6)) : [];
-      const alto = 16 + subs.length * 10, y = Math.round(estado === 'final' ? CY - 30 : Math.max(za, (za + zb) / 2 - alto / 2));
-      texto(aviso.titulo, CX, y, AMARILLO, 2, 1, 'borde');
-      subs.forEach((s, i) => texto(s, CX, y + 18 + i * 10, '#ffffff', 1, 1, 'borde'));
+      const e = zb - za < 34 && estado !== 'final' ? 1 : 2, alto = 7 * e + 3 + subs.length * 10;
+      const y = Math.round(estado === 'final' ? CY - 30 : Math.min(zb - alto, Math.max(za, (za + zb) / 2 - alto / 2)));
+      texto(aviso.titulo, CX, y, AMARILLO, e, 1, 'borde');
+      subs.forEach((s, i) => texto(s, CX, y + 7 * e + 4 + i * 10, '#ffffff', 1, 1, 'borde'));
     }
   } else if (pista > 0 && estado === 'jugando') {
     const y = Math.round((za + zb) / 2 - 15);
@@ -1478,25 +1746,26 @@ function dibujarInicio() {
   g.globalAlpha = 0.55; caja(0, 0, VW, VH, '#05010f'); g.globalAlpha = 1;
   const degr = ['#fff6b0', '#ffe14d', '#ffc23a', '#ff9a1f', '#ff6a3d', '#ff3d7f', '#ff2bd6'];
   const e = anchoTexto('19 VUELTAS', 3) <= VW - 6 ? 3 : 2;
-  const nInstr = 5 + envolver('Esquiva rocas, cometas y aliens. Junta ⭐ y corazones. Da 19 vueltas al Sol.', Math.floor((VW - 24) / 6)).length;
-  const total = 16 * e + 6 + 16 + nInstr * 11 + 12 + 10 + 34 + 24;
-  let y = Math.round(Math.max(VH * 0.05, (VH - total) / 2));
+  const extra = envolver('Esquiva rocas, cometas y aliens. Junta ⭐ y corazones. Da 19 vueltas al Sol.', Math.floor((VW - 24) / 6));
+  const controles = [['▲ ARRIBA: LEJOS DEL SOL', ROSA], ['▼ ABAJO: CERCA DEL SOL', CIAN], ['DESLIZA EL DEDO O USA', '#ffffff'], ['LOS BOTONES DE ABAJO.', '#ffffff']];
+  const alturaCon = n => 16 * e + 22 + n * 11 + 12 + 8 + 26 + 7 + 20 + 10 + 20;
+  // Si la pantalla es chica, el resto de las reglas queda en el manual.
+  const lineas = alturaCon(5 + extra.length) <= VH - 10 ? [...controles, ['', ''], ...extra.map(l => [l, '#c8cfdf'])] : controles;
+  let y = Math.round(Math.max(18, (VH - alturaCon(lineas.length)) / 2));
   texto('19 VUELTAS', CX, y, degr, e, 1, 'borde');
   texto('AL SOL', CX, y + 8 * e, degr, e, 1, 'borde');
   y += 16 * e + 6;
   texto('Una misión espacial para Ari 🚀', CX, y, '#ff9ac3', 1, 1, 'borde');
   y += 16;
-  const lineas = [
-    ['▲ ARRIBA: LEJOS DEL SOL', ROSA], ['▼ ABAJO: CERCA DEL SOL', CIAN], ['DESLIZA EL DEDO O USA', '#ffffff'], ['LOS BOTONES DE ABAJO.', '#ffffff'], ['', ''],
-    ...envolver('Esquiva rocas, cometas y aliens. Junta ⭐ y corazones. Da 19 vueltas al Sol.', Math.floor((VW - 24) / 6)).map(l => [l, '#c8cfdf'])
-  ];
   const alto = lineas.length * 11 + 12;
   panel(8, y, VW - 16, alto, '#5b4bc4');
   lineas.forEach(([l, c], i) => { if (l) texto(l, CX, y + 7 + i * 11, c, 1, 1, null); });
-  y += alto + 10;
+  y += alto + 8;
   const parpadeo = Math.floor(tiempo * 2.5) % 2;
   boton(CX - 52, y, 104, 26, 'DESPEGAR', parpadeo ? ROSA : AMARILLO, empezar, false, 2);
-  y += 34;
+  y += 33;
+  boton(CX - 52, y, 104, 20, 'MANUAL', CIAN, abrirManual);
+  y += 30;
   texto('SUBE EL VOLUMEN ♪', CX, y, '#5b5470', 1, 1, null);
   if (record > 0) texto(`RÉCORD ⭐ ${record}`, CX, y + 12, '#9b8cff', 1, 1, null);
 }
@@ -1504,6 +1773,7 @@ function dibujarPausa() {
   g.globalAlpha = 0.75; caja(0, 0, VW, VH, '#05010f'); g.globalAlpha = 1;
   texto('PAUSA', CX, CY - 30, AMARILLO, 3, 1, 'borde');
   if (Math.floor(tiempo * 2) % 2) texto('TOCA PARA SEGUIR', CX, CY + 4, '#ffffff', 1, 1, null);
+  boton(CX - 40, CY + 24, 80, 20, 'MANUAL', CIAN, abrirManual);
 }
 function dibujarBoom() {
   if (tBoom < 1.4) return;
@@ -1516,50 +1786,241 @@ function dibujarBoom() {
   texto('SE GUARDAN', CX, y + 85, CIAN, 1, 1, null);
   boton(CX - 64, y + 104, 128, 30, `SEGUIR (VUELTA ${vueltaActual()})`, ROSA, reintentar);
 }
-function dibujarCarta() {
+/* ---------- manual de instrucciones ---------- */
+let manual = null;                                              // { pagina, vuelve, altos }
+let formulaLista = localStorage.getItem('19v_formula') === '1';  // ya terminó el juego alguna vez
+const PAGINAS = [pagComoJugar, pagAyudas, pagSecretos, pagPeligros, pagCielo, null];   // la última es la fórmula secreta
+const GRIS = '#c8cfdf';
+const renglon = () => (VH >= 325 ? 11 : 10);
+const chica = () => VH < 300;                                    // teléfonos como el iPhone SE
+function abrirManual() {
+  if (estado !== 'inicio' && estado !== 'pausa') return;
+  manual = { pagina: 0, vuelve: estado, altos: PAGINAS.map(p => (p ? p(0) : 0)) };
+  estado = 'manual'; SFX.subir();
+}
+function cerrarManual() { estado = manual.vuelve; manual = null; SFX.bajar(); }
+function pasarPagina(d) {
+  const p = clamp(manual.pagina + d, 0, PAGINAS.length - 1);
+  if (p === manual.pagina) { SFX.tope(); return; }
+  manual.pagina = p; if (d > 0) SFX.subir(); else SFX.bajar();
+}
+/* piezas del manual */
+function seccion(y, t) { texto(t, 10, y, NEON, 1, 0, null); caja(10, y + 10, VW - 20, 1, ROSA); return y + 18; }
+function parrafo(y, t, x = 10, ancho = VW - 20, col = '#ffffff', centro = false) {
+  for (const l of envolver(t, Math.floor((ancho + 1) / 6))) { texto(l, centro ? x + ancho / 2 : x, y, col, 1, centro ? 1 : 0, null); y += renglon(); }
+  return y;
+}
+function tecla(x, y, simbolo, t) {
+  const w = 20 + anchoTexto(t);
+  caja(x, y + 1, w, 15, m1); caja(x + 1, y, w - 2, 15, '#9aa3b5');
+  disco(x + 9, y + 7, 5, '#ffffff'); texto(simbolo, x + 10, y + 4, '#140a26', 1, 1, null);
+  texto(t, x + 17, y + 4, '#140a26', 1, 0, null);
+}
+const m1 = '#5b6275';
+function flecha(x, y, w, icono) {
+  caja(x, y - 2, w - 6, 5, '#1f9e3a');
+  for (let i = 0; i < 6; i++) caja(x + w - 6 + i, y - 5 + i, 1, 11 - 2 * i, '#1f9e3a');
+  if (icono) { disco(x + w / 2 - 3, y, 10, '#1f9e3a'); disco(x + w / 2 - 3, y, 8, '#0a0418'); dibujarSprite(icono, x + w / 2 - 3, y); }
+}
+function dibujoCarril(x, y, d) {
+  g.save(); g.beginPath(); g.rect(x, y, 62, 34); g.clip();
+  caja(x, y, 62, 34, '#120828');
+  const cx = x + 31, cy = y + 47, sube = Math.floor(tiempo * 1.4) % 2 === 0, r = d > 0 ? (sube ? 27 : 37) : (sube ? 37 : 27);
+  disco(cx, cy, 16, '#ff8c1a'); disco(cx, cy, 13, '#ffc23a');
+  for (const c of [27, 37]) anillo(cx, cy, c, '#5a3fa0', 3, Math.floor(tiempo * 6));
+  dibujarSprite(SPR.cohete[Math.floor(tiempo * 12) % 2], cx, cy - r, Math.PI, 1, true);
+  texto(d > 0 ? '▲' : '▼', x + 53, y + 4, d > 0 ? ROSA : CIAN, 1, 0, null);
+  g.restore();
+}
+function cuadricula(y, cosas, alto, col = '#ffffff') {
+  const cw = (VW - 16) / 3;
+  cosas.forEach(([sp, n, esc], i) => {
+    const x = 8 + cw * (i % 3 + 0.5), yy = y + Math.floor(i / 3) * alto;
+    if (typeof sp === 'function') sp(x, yy + (alto - 14) / 2); else dibujarSprite(sp, x, yy + (alto - 14) / 2, 0, esc);
+    texto(n, x, yy + alto - 11, col, 1, 1, null);
+  });
+  return y + Math.ceil(cosas.length / 3) * alto;
+}
+/* páginas: dibujan desde y, regresan hasta dónde llegaron */
+function pagComoJugar(y) {
+  y = seccion(y, 'Cómo jugar');
+  y = parrafo(y, 'Tu cohete gira solo alrededor del Sol. Da 19 vueltas: cada una es un año.') + (chica() ? 3 : 7);
+  y = seccion(y, 'Controles');
+  for (const [s, n, t, d] of [['▲', 'Arriba', 'Aléjate del Sol.', 1], ['▼', 'Abajo', 'Acércate al Sol.', -1]]) {
+    dibujoCarril(10, y, d); tecla(80, y + 2, s, n); parrafo(y + 23, t, 80, VW - 88, GRIS); y += chica() ? 36 : 40;
+  }
+  y = parrafo(y, 'Desliza el dedo o usa los botones.', 10, VW - 20, '#ffb36b') + (chica() ? 3 : 7);
+  y = seccion(y, 'Vidas');
+  for (let i = 0; i < 3; i++) dibujarSprite(SPR.corazon[0], 14 + i * 10, y + 4);
+  return parrafo(y, 'Si el cohete explota, sigues en la misma vuelta.', 46, VW - 54);
+}
+function pagAyudas(y) {
+  const fr = Math.floor(tiempo * 4) % 2;
+  y = seccion(y, 'Ayudas');
+  y = cuadricula(y, [[SPR.estrella[fr], 'Estrella', 2], [SPR.corazon[fr], 'Corazón', 2], [agujerito, 'Secreto', 1]], 36) + 8;
+  const filas = 3, alto = 44, y0 = y;
+  for (const [i, c] of [[0, '#1f9e3a'], [1, NEON]]) { const w = VW - 16 - 2 * i, h = filas * alto + 4 - 2 * i; caja(9 + i, y0 + i, w - 2, h, c); caja(8 + i, y0 + i + 1, w, h - 2, c); }
+  caja(10, y0 + 2, VW - 20, filas * alto, '#0a0418');
+  const fila = (n, icono, t, sub, izq) => {
+    const yy = y0 + 2 + n * alto + alto / 2;
+    izq(yy); flecha(48, yy, 42, icono);
+    texto(t, 95, yy - 14, AMARILLO, 1, 0, null); parrafo(yy - 2, sub, 95, VW - 95 - 12, GRIS);
+  };
+  fila(0, SPR.corazon[0], '+1 vida', 'Si te falta una.', yy => dibujarSprite(SPR.cohete[fr], 29, yy, 0, 1, true));
+  fila(1, SPR.corazon[1], 'Onda de amor', 'Con 3 vidas: borra todo.', yy => { for (let i = 0; i < 3; i++) dibujarSprite(SPR.corazon[0], 20 + i * 9, yy); });
+  fila(2, SPR.estrella[0], 'Combo 19', 'Junta 19: otra onda.', yy => texto('19', 29, yy - 7, AMARILLO, 2, 1, null));
+  return y0 + filas * alto + 4;
+}
+function pagSecretos(y) {
+  y = seccion(y, 'Objetos secretos');
+  y = parrafo(y, 'Cada 3 vueltas se abre un mini agujero negro con luz. ¡Es algo bueno!') + 3;
+  y = parrafo(y, 'Tienes una sola vuelta para atraparlo. Al final sabrás qué encontraste.', 10, VW - 20, '#ffb36b') + 4;
+  return cuadricula(y, OBJETOS.map(o => coleccion.has(o.id) ? [o.min, o.nombre, 2] : [agujerito, '???', 1]), chica() ? 48 : 54, AMARILLO) - 4;
+}
+function pagPeligros(y) {
+  const fr = Math.floor(tiempo * 5) % 2;
+  y = seccion(y, 'Peligros');
+  const cosas = [
+    [x => dibujarSprite(SPR_ROCAS[0], x, yy, tiempo, 2), 'Roca', 'Cambia de órbita.'],
+    [x => dibujarSprite(SPR.ovni[fr], x, yy, 0, 2), 'Ovni', 'Dispara hacia donde vas.'],
+    [x => dibujarSprite(SPR.medusa[fr], x, yy, 0, 2), 'Medusa', 'Dispara doble.'],
+    [x => { for (let k = 9; k >= 0; k--) caja(x - 9 + k * 1.8, yy - 1, 2, 2, C_CIAN[4 - Math.floor(k / 2.3)]); caja(x + 8, yy - 2, 4, 4, '#ffffff'); }, 'Cometa', 'Si tu órbita parpadea en rojo, sal de ahí.'],
+    [x => { disco(x, yy, 4, '#ff8c1a'); disco(x, yy, 2, '#ffe680'); anillo(x, yy, 7 + Math.floor(tiempo * 5) % 4, '#ff3b2b', 2); }, 'Llamarada ▲', 'Sube a la órbita de afuera.'],
+    [x => { for (let i = 0; i < 6; i++) { const a = i / 6 * PI2 + tiempo * 0.6; caja(x + Math.cos(a) * 9 - 1, yy + Math.sin(a) * 9 - 1, 3, 3, '#a89c8c'); } }, 'Meteoritos ▼', 'Baja a la órbita de adentro.']
+  ];
+  let yy = 0;
+  for (const [icono, n, t] of cosas) {
+    const lineas = envolver(t, Math.floor((VW - 46) / 6)).length, alto = 13 + lineas * renglon();
+    yy = Math.round(y + alto / 2 - 3); icono(22);
+    texto(n, 40, y, '#ff6fae', 1, 0, null); parrafo(y + 10, t, 40, VW - 46, GRIS);
+    y += alto + 3;
+  }
+  return y - 4;
+}
+function pagCielo(y) {
+  y = seccion(y, 'El cielo');
+  y = parrafo(y, 'Son paisaje: no se tocan, solo se miran.', 10, VW - 20, GRIS) + 4;
+  const P = SPR_PLANETA;
+  const yP = y;
+  y = cuadricula(y, [[P.mercurio, 'Mercurio', 2], [P.venus, 'Venus', 2], [P.tierra, 'Tierra', 2], [P.marte, 'Marte', 2], [P.jupiter, 'Júpiter', 1.5], [P.saturno, 'Saturno', 1.5]], 44);
+  const xs = 8 + (VW - 16) / 3 * 2.5; anilloSaturno(xs, yP + 44 + 15, false);
+  y += 16; estrellaBelen(26, y + 12);
+  texto('Estrella de Belén', 48, y + 3, AMARILLO, 1, 0, null);
+  return parrafo(y + 14, 'Guía a los cohetes.', 48, VW - 56, GRIS) + 8;
+}
+/* La fórmula secreta: tc = segundos desde que se abrió (Infinity = completa) */
+function pagFormula(y0, tc, tengo) {
+  const degr = ['#fff6b0', '#ffe14d', '#ffc23a', '#ff9a1f', '#ff6a3d', '#ff3d7f', '#ff2bd6'], ancho = Math.floor((VW - 14) / 6);
+  const msg = envolver(CONFIG.mensajeFinal, ancho), cierre = anchoTexto(CONFIG.cierre) <= VW - 8 ? [CONFIG.cierre] : envolver(CONFIG.cierre, ancho);
+  const lh = renglon(), menos = chica() ? 4 : 0, alto = (chica() ? 84 : 104) + (msg.length + cierre.length + 2) * lh + 8;
+  const aire = clamp((VH - 36 - alto) / 4, 0, 12);
+  let y = y0 + 25;
+  texto('Fórmula secreta', CX, y, degr, anchoTexto('Fórmula secreta', 2) <= VW - 6 ? 2 : 1, 1, null);
+  caja(10, y + 18, VW - 20, 1, ROSA);
+  y += 27 + aire;
+  // Al principio era una misión «espacial»; al final la A cambia a E: «especial».
+  const T_E = 3.3, especial = tc > T_E, chispa = especial && tc < T_E + 1.6, brillo = chispa && Math.floor(tc * 8) % 2;
+  const frase = `Una misión ${especial ? 'especial' : 'espacial'} para Ari${VW < 192 ? '' : ' '}🚀`, xLetra = Math.round(CX - anchoTexto(frase) / 2) + 14 * 6;
+  texto(frase, CX, y, brillo ? '#ffffff' : '#ff9ac3', 1, 1, null);
+  if (chispa) {
+    texto('E', xLetra, y, brillo ? AMARILLO : '#ffffff', 1, 0, null);
+    for (let i = 0; i < 12; i++) { const a = i / 12 * PI2, d = 5 + (tc - T_E) * 14; if ((i + Math.floor(tc * 10)) % 3) px(xLetra + 2 + Math.cos(a) * d, y + 3 + Math.sin(a) * d * 0.7, i % 2 ? AMARILLO : '#ffffff'); }
+  }
+  y += 22 - menos + aire;
+  // los objetos son los ingredientes de la fórmula: se revelan los encontrados; los demás siguen como incógnita
+  const total = OBJETOS.reduce((t, o) => t + o.min.w, 0) + OBJETOS.length * 11 - 6;
+  let x = Math.round(CX - (total + 6) / 2);
+  OBJETOS.forEach((o, i) => {
+    const xm = x + Math.floor(o.min.w / 2), revela = 0.9 + i * 0.35, si = tengo(o);
+    if (si && tc > revela) { dibujarSprite(o.min, xm, y); if (tc < revela + 0.3) { anillo(xm, y, 9 + (tc - revela) * 24, AMARILLO, 2); } }
+    else texto('?', xm + 0.5, y - 7, si || tc < 0.9 + OBJETOS.length * 0.35 ? AMARILLO : '#7d6bd0', 2, 1, null);
+    x += o.min.w;
+    texto(i < OBJETOS.length - 1 ? '+' : '=', x + 3, y - 3, '#ffffff', 1, 0, null);
+    x += 11;
+  });
+  if (!chica()) {
+    const n = OBJETOS.filter(tengo).length;
+    if (tc > 0.9 + OBJETOS.length * 0.35) texto(n === OBJETOS.length ? '¡Encontraste los 6 objetos!' : `Encontraste ${n} de ${OBJETOS.length} objetos`, CX, y + 14, n === OBJETOS.length ? NEON : GRIS, 1, 1, null);
+    y += 12;
+  }
+  y += 18 - menos + aire;
+  // el mensaje se escribe letra por letra
+  let quedan = tc === Infinity ? 1e9 : Math.max(0, Math.floor((tc - 4.4) * 38)), cursor = null;
+  const escribir = (l, col) => {
+    const xi = Math.round(CX - anchoTexto(l) / 2), letrasL = [...l], n = Math.min(letrasL.length, quedan);
+    if (n > 0) { const t = letrasL.slice(0, n).join(''); texto(t, xi, y, col, 1, 0, null); if (n < letrasL.length) cursor = [xi + n * 6, y]; }
+    quedan -= letrasL.length; y += lh;
+  };
+  msg.forEach(l => escribir(l, '#ffffff'));
+  y += 4 + aire / 2; cierre.forEach(l => escribir(l, AMARILLO));
+  y += 4 + aire / 2; escribir(CONFIG.despedida, '#ff9ac3'); escribir(CONFIG.firma, '#ff9ac3');
+  if (cursor && Math.floor(tiempo * 6) % 2) caja(cursor[0], cursor[1], 5, 7, NEON);
+}
+function pagFormulaCerrada(y0) {
+  let y = y0 + 25;
+  texto('Fórmula secreta', CX, y, '#9b8cff', anchoTexto('Fórmula secreta', 2) <= VW - 6 ? 2 : 1, 1, null);
+  caja(10, y + 18, VW - 20, 1, ROSA);
+  y = Math.round(y0 + VH * 0.34);
+  dibujarSprite(SPR.candado, CX, y, 0, 3);
+  y += 36;
+  texto('?+?+?+?+?+?', CX, y, Math.floor(tiempo * 3) % 2 ? AMARILLO : '#ff9a1f', 2, 1, null);
+  parrafo(y + 28, 'Esta página se abre sola al completar las 19 vueltas al Sol.', 14, VW - 28, GRIS, true);
+}
+function marcoManual(y0, pagina) {
+  caja(0, y0, VW, VH, '#0a0418');
+  caja(2, y0 + 1, VW - 4, VH - 2, ROSA); caja(1, y0 + 2, VW - 2, VH - 4, ROSA); caja(2, y0 + 2, VW - 4, VH - 4, '#0a0418');
+  texto('Manual de instrucciones', 8, y0 + 7, '#9b8cff', 1, 0, null);
+  for (let i = 0; i < PAGINAS.length; i++) caja(CX - PAGINAS.length * 5 + 2 + i * 10, y0 + VH - 20, 6, 6, i === pagina ? AMARILLO : '#33245c');
+}
+function dibujarManual() {
+  const p = manual.pagina, arriba = 24, abajo = VH - 34;
+  marcoManual(0, p);
+  if (PAGINAS[p]) {
+    const libre = abajo - arriba - manual.altos[p], y = arriba + clamp(libre / 2, 0, 26);
+    PAGINAS[p](Math.round(y));
+    if (libre > 62) for (let i = 0; i < 5; i++) dibujarSprite(SPR.medusa[Math.floor(tiempo * 2) % 2], CX - 48 + i * 24 + [0, 3, 6, 3][Math.floor(tiempo * 2) % 4] - 3, abajo - 10);
+  } else if (formulaLista) pagFormula(0, Infinity, o => coleccion.has(o.id)); else pagFormulaCerrada(0);
+  if (p > 0) boton(8, VH - 28, 40, 21, '◀', CIAN, () => pasarPagina(-1));
+  if (p < PAGINAS.length - 1) boton(VW - 48, VH - 28, 40, 21, '▶', ROSA, () => pasarPagina(1));
+  botonIcono(VW - 17, 5, '×', cerrarManual, ROSA);
+}
+/* Al terminar el juego, el manual se abre solo en su última página */
+function dibujarFormulaFinal() {
   const f = fin;
   if (!f || !f.carta) return;
-  const e = suave((f.t - f.tCarta) / 0.8), y0 = Math.round(f.cartaY + (1 - e) * 24);
-  if (e <= 0) return;
-  g.globalAlpha = e;
-  panel(2, y0, VW - 4, f.cartaH, ROSA, 0.9);
-  let y = y0 + 8;
-  // Al principio era una misión «espacial»; al final la A cambia a E: «especial».
-  const tc = f.t - f.tCarta, especial = tc > 2.4;
-  const frase = `Una misión ${especial ? 'especial' : 'espacial'} para Ari 🚀`;
-  const x0 = Math.round(CX - anchoTexto(frase, 1) / 2), xLetra = x0 + 14 * 6;
-  if (especial && !f.especial) {
-    f.especial = true;
-    rafaga(xLetra + 2, y + 3, 26, { col: C_ORO, vel: [15, 55], vida: [0.5, 1.1], v: true, cruz: true });
-    SFX.objeto(4);
+  const e = suave(f.apertura), w = Math.floor((VW - 22) / 2);
+  if (e > 0) {
+    const y0 = Math.round((1 - e) * VH);
+    marcoManual(y0, PAGINAS.length - 1);
+    pagFormula(y0, f.tLee, o => f.lista.includes(o));
   }
-  const brillo = especial && tc < 4 && Math.floor(tc * 8) % 2;
-  texto(frase, CX, y, brillo ? '#ffffff' : '#ff9ac3', 1, 1, null);
-  if (especial && tc < 4) texto('E', xLetra, y, brillo ? '#ffe14d' : '#ffffff', 1, 0, null);
-  y += 14;
-  f.msg.forEach(l => { texto(l, CX, y, '#ffffff', 1, 1, null); y += 10; });
-  y += 4; texto(CONFIG.firma, CX, y, '#ff6fae', 1, 1, null);
-  y += 14;
-  const w = Math.floor((VW - 30) / 2);
-  g.globalAlpha = 1;
-  if (e > 0.9) {
-    boton(12, y, w, 22, 'MÁS FUEGOS', AMARILLO, () => { for (let i = 0; i < 6; i++) setTimeout(() => lanzarFuego(), i * 160); });
-    boton(VW - 12 - w, y, w, 22, 'OTRA VEZ', CIAN, () => { reiniciarTodo(); estado = 'inicio'; empezar(); });
+  if (e >= 1) {
+    caja(6, VH - 29, VW - 12, 24, '#0a0418');
+    boton(8, VH - 28, w, 21, 'VER EL CIELO', AMARILLO, () => { f.abierta = false; for (let i = 0; i < 6; i++) setTimeout(() => { if (fin === f) lanzarFuego(); }, 300 + i * 160); });
+    boton(VW - 8 - w, VH - 28, w, 21, 'OTRA VEZ', CIAN, otraVez);
+  } else if (e <= 0) {
+    boton(8, VH - 28, w, 21, 'FÓRMULA', ROSA, () => { f.abierta = true; });
+    boton(VW - 8 - w, VH - 28, w, 21, 'OTRA VEZ', CIAN, otraVez);
   }
 }
+function otraVez() { reiniciarTodo(); estado = 'inicio'; empezar(); }
 function dibujar(dt) {
   botones = [];
   g.setTransform(1, 0, 0, 1, 0, 0);
   g.globalAlpha = 1;
+  if (estado === 'manual') { dibujarManual(); presentar(); return; }
   g.drawImage(nebulosa, 0, 0);
   g.save();
   if (sacudida > 0) g.translate(Math.round(azar(-1, 1) * sacudida * 3), Math.round(azar(-1, 1) * sacudida * 3));
   dibujarEstrellas(dt);
+  if (!fin) dibujarBelen();
   dibujarPlanetas(dt);
   dibujarZona();
   dibujarEvento();
   dibujarSol();
   dibujarFinal();
+  if (fin) dibujarBelen();
+  dibujarSecretos();
   dibujarObjetosJuego();
   dibujarParticulas();
   dibujarCohete();
@@ -1570,7 +2031,7 @@ function dibujar(dt) {
   if (estado === 'inicio') dibujarInicio();
   if (estado === 'pausa') dibujarPausa();
   if (estado === 'boom') dibujarBoom();
-  dibujarCarta();
+  dibujarFormulaFinal();
   botonesEsquina();
   if (flashA > 0) { g.globalAlpha = Math.min(1, flashA); caja(0, 0, VW, VH, flashCol); g.globalAlpha = 1; }
   presentar();
@@ -1581,10 +2042,12 @@ let ultimo = performance.now();
 function bucle(ms) {
   const dt = Math.min(0.033, Math.max(0, (ms - ultimo) / 1000));
   ultimo = ms;
-  if (estado !== 'pausa') actualizar(dt); else tiempo += dt;
-  dibujar(estado === 'pausa' ? 0 : dt);
+  const quieto = estado === 'pausa' || estado === 'manual';
+  if (quieto) tiempo += dt; else actualizar(dt);
+  dibujar(quieto ? 0 : dt);
   requestAnimationFrame(bucle);
 }
+reiniciarSecretos();
 ajustar();
 limpiarPeligros();
 ponerEnSalida();
