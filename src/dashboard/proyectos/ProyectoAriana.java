@@ -41,7 +41,7 @@ public class ProyectoAriana extends JPanel {
     /** Color de acento del proyecto secreto. */
     public static final Color ACENTO = new Color(0xDB2777);
     private static final Color ORO = new Color(0xF5B700);
-    private static final String URL_JUEGO = "https://diegoanahuac.github.io/EDA_ORDINARIO_5/ariana/";
+    private static final String URL_JUEGO = "https://diegoanahuac.github.io/EDA_ORDINARIO_6/ariana/";
     private static final String ARCHIVO_LOCAL = "web/ariana/index.html";
     private static final String[] CODIGO = {
         "// Algoritmo Ariana: O(19) vueltas, O(∞) cariño",
@@ -184,7 +184,7 @@ public class ProyectoAriana extends JPanel {
         });
         cuerpo.add(alinear(boton));
         cuerpo.add(espacio(8));
-        JLabel nota = new JLabel("Se juega con el mouse, las flechas o el dedo.");
+        JLabel nota = new JLabel("Hecho para el tel\u00e9fono: desliza arriba o abajo.");
         nota.setFont(Tema.PEQUENA);
         nota.setForeground(Tema.GRIS_CLARO);
         cuerpo.add(alinear(nota));

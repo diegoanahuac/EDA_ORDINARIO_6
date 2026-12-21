@@ -29,12 +29,12 @@ En Windows: `ejecutar.bat`. El script compila todo en `out/` y abre el dashboard
 
 ### Desde la terminal de Windows (CMD)
 
-1. Descarga el [ZIP del repositorio](https://github.com/diegoanahuac/EDA_ORDINARIO_5/archive/refs/heads/main.zip) y extráelo con clic derecho › **Extraer todo** (por defecto queda en Descargas).
+1. Descarga el [ZIP del repositorio](https://github.com/diegoanahuac/EDA_ORDINARIO_6/archive/refs/heads/main.zip) y extráelo con clic derecho › **Extraer todo** (por defecto queda en Descargas).
 2. Abre **Símbolo del sistema** (tecla Windows, escribe `cmd` y Enter).
 3. Entra a la carpeta del proyecto con `cd` y ejecuta el script:
 
 ```bat
-cd %USERPROFILE%\Downloads\EDA_ORDINARIO_5-main\EDA_ORDINARIO_5-main
+cd %USERPROFILE%\Downloads\EDA_ORDINARIO_6-main\EDA_ORDINARIO_6-main
 ejecutar.bat
 ```
 
@@ -151,7 +151,7 @@ Cada proyecto tiene dos vistas, que se cambian con los botones de arriba: **Demo
 |---|---|
 | ![Código y clase: árbol](docs/capturas/clase_05_archivos.png) | ![Código y clase: grafos](docs/capturas/clase_06_ruta.png) |
 
-**Descargar en Windows:** baja el ZIP de https://github.com/diegoanahuac/EDA_ORDINARIO_5/archive/refs/heads/main.zip, extráelo (clic derecho › Extraer todo) y haz doble clic en `ejecutar.bat`, o ábrelo desde CMD con `cd` (ver [Desde la terminal de Windows](#desde-la-terminal-de-windows-cmd)). Necesitas el JDK 17 o superior. Con Git: `git clone https://github.com/diegoanahuac/EDA_ORDINARIO_5.git`.
+**Descargar en Windows:** baja el ZIP de https://github.com/diegoanahuac/EDA_ORDINARIO_6/archive/refs/heads/main.zip, extráelo (clic derecho › Extraer todo) y haz doble clic en `ejecutar.bat`, o ábrelo desde CMD con `cd` (ver [Desde la terminal de Windows](#desde-la-terminal-de-windows-cmd)). Necesitas el JDK 17 o superior. Con Git: `git clone https://github.com/diegoanahuac/EDA_ORDINARIO_6.git`.
 
 Las referencias están en `src/dashboard/clase/CatalogoClase.java` (una lista por proyecto); para agregar una función basta con añadir otra `Referencia` con el archivo y el inicio de su firma.
 
